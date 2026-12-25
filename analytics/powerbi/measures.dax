@@ -1,0 +1,89 @@
+Users = SUM('Arms'[PeopleN])
+
+Conversions = SUM('Arms'[SaleN])
+
+Visits = SUM('Arms'[VisitN])
+
+Exposed users = SUM('Arms'[SeenN])
+
+Visit rate = DIVIDE([Visits],[Users])
+
+Conversion rate = DIVIDE([Conversions],[Users])
+
+Delivery rate = DIVIDE([Exposed users],[Users])
+
+Visitor CVR = DIVIDE([Conversions],[Visits])
+
+No visit = [Users]-[Visits]
+
+Visit only = [Visits]-[Conversions]
+
+Treatment rate = SELECTEDVALUE('Effects'[Treat])
+
+Holdout rate = SELECTEDVALUE('Effects'[ControlRate])
+
+Lift bp = SELECTEDVALUE('Effects'[Delta])
+
+Relative lift = SELECTEDVALUE('Effects'[Relative])
+
+Lower bp = SELECTEDVALUE('Effects'[Low])
+
+Upper bp = SELECTEDVALUE('Effects'[High])
+
+Test users = SUM('Evaluation'[SizeN])
+
+Train bp = SELECTEDVALUE('Evaluation'[TrainDiff])
+
+Test bp = SELECTEDVALUE('Evaluation'[TestDiff])
+
+Training rank = SELECTEDVALUE('Evaluation'[LiftRank])
+
+Bands = COUNTROWS('Evaluation')
+
+Positive = COUNTROWS(FILTER('Evaluation','Evaluation'[TestDiff]>0))+0
+
+Top test bp = MAX('Evaluation'[TestDiff])
+
+Gain per 10k = SELECTEDVALUE('Policies'[Gain])
+
+Vs uniform = SELECTEDVALUE('Policies'[Advantage])
+
+Adv low = SELECTEDVALUE('Policies'[LowerDiff])
+
+Adv high = SELECTEDVALUE('Policies'[UpperDiff])
+
+Uniform gain = CALCULATE([Gain per 10k],'Policies'[Method]="Uniform")
+
+Response gain = CALCULATE([Gain per 10k],'Policies'[Method]="Response")
+
+Uplift gain = CALCULATE([Gain per 10k],'Policies'[Method]="Uplift")
+
+Uplift edge = [Uplift gain]-[Response gain]
+
+Assigned = SELECTEDVALUE('Economics'[ReachN])
+
+Spend INR = SELECTEDVALUE('Economics'[Spend])
+
+Extra sales = SELECTEDVALUE('Economics'[Extra])
+
+Net INR = SELECTEDVALUE('Economics'[NetValue])
+
+Break-even INR = SELECTEDVALUE('Economics'[BreakEven])
+
+Low net INR = SELECTEDVALUE('Economics'[Downside])
+
+Best net INR = MAX('Economics'[NetValue])
+
+Lowest net INR = MIN('Economics'[NetValue])
+
+Max spend = MAX('Economics'[Spend])
+
+Max extra = MAX('Economics'[Extra])
+
+Control CVR = SELECTEDVALUE('Plan'[BaseRate])
+
+Target CVR = SELECTEDVALUE('Plan'[TargetRate])
+
+Per arm = SELECTEDVALUE('Plan'[ArmN])
+
+Total sample = SELECTEDVALUE('Plan'[TotalN])

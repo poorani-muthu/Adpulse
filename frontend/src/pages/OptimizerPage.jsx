@@ -17,32 +17,35 @@ export default function OptimizerPage() {
       .finally(() => setLoading(false));
   }, []);
 
-  // Greedy allocation: distribute budget proportional to ROAS score
+  // Compare two allocations for exactly the same eligible campaigns and total.
   useEffect(() => {
-    if (!optimized.length) return;
-    const active = optimized.filter(c => c.status === 'ACTIVE' && c.roas > 0);
-    const totalRoas = active.reduce((s,c) => s+c.roas, 0);
-    const result = active.map(c => ({
-      ...c,
-      suggestedBudget: Math.round((c.roas / totalRoas) * totalBudget),
-      currentBudget: c.budget,
-      delta: Math.round((c.roas / totalRoas) * totalBudget) - c.budget,
-      projectedRevenue: Math.round((c.roas / totalRoas) * totalBudget * c.roas),
-    }));
-    setAlloc(result);
-  }, [optimized, totalBudget]);
+    const active = optimized.filter(c => c.status === 'ACTIVE' && c.spent > 0 && c.roas > 0);
+    const budget = Math.max(0,Math.round(totalBudget));
+    const distribute = field => {
+      const sum = active.reduce((v,c)=>v+c[field],0);
+      let used=0, cumulative=0;
+      return active.map(c=>{
+        cumulative+=c[field];
+        const next=Math.round(budget*cumulative/sum);
+        const amount=next-used; used=next; return amount;
+      });
+    };
+    const reference=distribute('spent'), suggested=distribute('roas');
+    setAlloc(active.map((c,i)=>({...c,currentBudget:reference[i],suggestedBudget:suggested[i],
+      delta:suggested[i]-reference[i],projectedRevenue:suggested[i]*c.roas})));
+  }, [optimized,totalBudget]);
 
   if (loading) return <div className="loading-screen"><div className="spinner"/></div>;
 
-  const currentRev  = campaigns.reduce((s,c) => s+c.revenue, 0);
+  const currentRev  = allocated.reduce((s,c) => s+c.currentBudget*c.roas, 0);
   const projRev     = allocated.reduce((s,c) => s+c.projectedRevenue, 0);
-  const currentSpend = campaigns.reduce((s,c) => s+c.spent, 0);
+  const currentSpend = allocated.reduce((s,c) => s+c.currentBudget, 0);
 
   return (
     <div className="animate-up">
       <div className="page-header">
         <h1>Budget Optimizer</h1>
-        <p>Greedy algorithm — reallocates budget proportional to ROAS to maximise return</p>
+        <p>Simulation only • Same spend and active campaigns with positive spend and ROAS. Assumes constant returns.</p>
       </div>
 
       {/* Controls */}
@@ -54,8 +57,8 @@ export default function OptimizerPage() {
           </div>
           <div className="grid-3" style={{ flex:3, minWidth:300 }}>
             {[
-              { label:'Current Spend', value:`$${fmt(currentSpend)}`, color:'var(--text2)' },
-              { label:'Current Revenue', value:`$${fmt(currentRev)}`, color:'var(--text)' },
+              { label:'Fixed spend', value:`$${fmt(currentSpend)}`, color:'var(--text2)' },
+              { label:'Baseline scenario', value:`$${fmt(currentRev)}`, color:'var(--text)' },
               { label:'Projected Revenue', value:`$${fmt(projRev)}`, color:'var(--green)' },
             ].map(s => (
               <div key={s.label} style={{ textAlign:'center' }}>
@@ -74,7 +77,7 @@ export default function OptimizerPage() {
           borderRadius:10, marginBottom:24 }}>
           <Zap size={18} color="var(--green)"/>
           <span style={{ fontWeight:600, color:'var(--green)' }}>
-            Projected revenue lift: +${fmt(projRev - currentRev)} (+{((projRev/currentRev-1)*100).toFixed(1)}%)
+            Scenario difference: +${fmt(projRev - currentRev)} (+{((projRev/currentRev-1)*100).toFixed(1)}%)
           </span>
           <span style={{ color:'var(--text2)', fontSize:13 }}>by reallocating budget to high-ROAS campaigns</span>
         </div>
@@ -84,13 +87,13 @@ export default function OptimizerPage() {
       <div className="card" style={{ padding:0, overflow:'hidden' }}>
         <div style={{ padding:'16px 20px', borderBottom:'1px solid var(--border)', display:'flex', alignItems:'center', gap:10 }}>
           <TrendingUp size={18} color="var(--accent)"/>
-          <h3 style={{ fontWeight:700 }}>Recommended Allocation (ranked by ROAS)</h3>
+          <h3 style={{ fontWeight:700 }}>Illustrative allocation (ranked by ROAS)</h3>
         </div>
         <table>
           <thead>
             <tr>
               <th>Rank</th><th>Campaign</th><th>Type</th>
-              <th>ROAS</th><th>Current Budget</th>
+              <th>ROAS</th><th>Spend-share baseline</th>
               <th>Suggested Budget</th><th>Change</th><th>Proj. Revenue</th>
             </tr>
           </thead>
@@ -125,7 +128,7 @@ export default function OptimizerPage() {
       <div style={{ marginTop:16, padding:14, background:'var(--bg2)', borderRadius:10, border:'1px solid var(--border)', fontSize:13, color:'var(--text2)' }}>
         <strong style={{ color:'var(--text)' }}>Algorithm:</strong> Greedy allocation proportional to ROAS score.
         Each campaign receives <code style={{ fontFamily:'var(--mono)', color:'var(--accent)' }}>budget × (campaign_ROAS / Σ ROAS)</code>.
-        Equivalent to the C++ <code style={{ fontFamily:'var(--mono)', color:'var(--accent)' }}>BidEngine</code> pacing multiplier logic compiled to WASM.
+        Check marginal returns before reallocating. This sandbox is separate from the Criteo study.
       </div>
     </div>
   );

@@ -1,0 +1,917 @@
+{
+  "name": "AdPulse",
+  "compatibilityLevel": 1567,
+  "model": {
+    "culture": "en-US",
+    "defaultPowerBIDataSourceVersion": "powerBI_V3",
+    "sourceQueryCulture": "en-US",
+    "tables": [
+      {
+        "name": "Arms",
+        "lineageTag": "57118f35-7894-5ece-b75f-6b368b8f9b79",
+        "columns": [
+          {
+            "name": "Split",
+            "dataType": "string",
+            "sourceColumn": "Split",
+            "summarizeBy": "none",
+            "lineageTag": "673be7c4-7060-5202-b9c7-ecfce7215e4e"
+          },
+          {
+            "name": "Arm",
+            "dataType": "string",
+            "sourceColumn": "Arm",
+            "summarizeBy": "none",
+            "lineageTag": "65a9c3f2-088c-55b6-97d3-6071204e7497"
+          },
+          {
+            "name": "PeopleN",
+            "dataType": "int64",
+            "sourceColumn": "PeopleN",
+            "summarizeBy": "none",
+            "lineageTag": "29fdf9d3-a85f-50f1-9110-9b48fdb71835"
+          },
+          {
+            "name": "VisitN",
+            "dataType": "int64",
+            "sourceColumn": "VisitN",
+            "summarizeBy": "none",
+            "lineageTag": "8a75cd23-af91-5c19-8c71-9e28a224d2b5"
+          },
+          {
+            "name": "SaleN",
+            "dataType": "int64",
+            "sourceColumn": "SaleN",
+            "summarizeBy": "none",
+            "lineageTag": "285afca0-97f8-520f-93df-61e1c715955e"
+          },
+          {
+            "name": "SeenN",
+            "dataType": "int64",
+            "sourceColumn": "SeenN",
+            "summarizeBy": "none",
+            "lineageTag": "702d1d79-f0b7-5460-89bc-f4f1238c77ac"
+          },
+          {
+            "name": "BothN",
+            "dataType": "int64",
+            "sourceColumn": "BothN",
+            "summarizeBy": "none",
+            "lineageTag": "108e05b6-7acc-5870-835b-ef00d19388de"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Arms",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "Table.TransformColumnTypes(",
+                "    #table({\"Split\", \"Arm\", \"PeopleN\", \"VisitN\", \"SaleN\", \"SeenN\", \"BothN\"}, {",
+                "        {\"Test\", \"Control\", 838445, 32270, 1639, 0, 1639},",
+                "        {\"Test\", \"Treatment\", 4753271, 230134, 14750, 171705, 14750},",
+                "        {\"Train\", \"Control\", 1258492, 47835, 2424, 0, 2424},",
+                "        {\"Train\", \"Treatment\", 7129384, 346690, 21961, 256507, 21961}",
+                "    }),",
+                "    {{\"Split\", type text}, {\"Arm\", type text}, {\"PeopleN\", Int64.Type}, {\"VisitN\", Int64.Type}, {\"SaleN\", Int64.Type}, {\"SeenN\", Int64.Type}, {\"BothN\", Int64.Type}},",
+                "    \"en-US\"",
+                ")"
+              ]
+            }
+          }
+        ],
+        "measures": [
+          {
+            "name": "Users",
+            "expression": "SUM('Arms'[PeopleN])",
+            "formatString": "#,0",
+            "lineageTag": "dba3e45d-15cc-5318-aa00-bac32bd7561c"
+          },
+          {
+            "name": "Conversions",
+            "expression": "SUM('Arms'[SaleN])",
+            "formatString": "#,0",
+            "lineageTag": "104a03b6-99bf-5270-b1f8-c7ca7d7f57d2"
+          },
+          {
+            "name": "Visits",
+            "expression": "SUM('Arms'[VisitN])",
+            "formatString": "#,0",
+            "lineageTag": "54e1e0dd-71da-5736-9ad4-dd55cf4d4e73"
+          },
+          {
+            "name": "Exposed users",
+            "expression": "SUM('Arms'[SeenN])",
+            "formatString": "#,0",
+            "lineageTag": "cd12a948-3d4b-5cd5-ba30-af4413557cce"
+          },
+          {
+            "name": "Visit rate",
+            "expression": "DIVIDE([Visits],[Users])",
+            "formatString": "0.000%",
+            "lineageTag": "d8d0a7d3-d4ab-5099-8768-ce4584c7d1a1"
+          },
+          {
+            "name": "Conversion rate",
+            "expression": "DIVIDE([Conversions],[Users])",
+            "formatString": "0.000%",
+            "lineageTag": "2da1f73c-12ae-5e6c-bc0f-152428d2d8a2"
+          },
+          {
+            "name": "Delivery rate",
+            "expression": "DIVIDE([Exposed users],[Users])",
+            "formatString": "0.000%",
+            "lineageTag": "349aec6e-5bc4-53f5-9f47-2b964d9bfadf"
+          },
+          {
+            "name": "Visitor CVR",
+            "expression": "DIVIDE([Conversions],[Visits])",
+            "formatString": "0.000%",
+            "lineageTag": "7267e709-284b-5388-8b27-f53b0fe9f4f5"
+          },
+          {
+            "name": "No visit",
+            "expression": "[Users]-[Visits]",
+            "formatString": "#,0",
+            "lineageTag": "fb711af2-adb8-5743-8f82-aa8ee4c092a4"
+          },
+          {
+            "name": "Visit only",
+            "expression": "[Visits]-[Conversions]",
+            "formatString": "#,0",
+            "lineageTag": "7892f9b0-9911-5104-8c69-679c8f105eaa"
+          }
+        ]
+      },
+      {
+        "name": "Effects",
+        "lineageTag": "05fd1aa8-7691-59bc-9bef-9d368844813d",
+        "columns": [
+          {
+            "name": "Scope",
+            "dataType": "string",
+            "sourceColumn": "Scope",
+            "summarizeBy": "none",
+            "lineageTag": "f07a0805-8919-573c-b5d7-876de9aa9a51"
+          },
+          {
+            "name": "Outcome",
+            "dataType": "string",
+            "sourceColumn": "Outcome",
+            "summarizeBy": "none",
+            "lineageTag": "6e962fdd-46eb-5ee8-b188-3a531d492659"
+          },
+          {
+            "name": "NT",
+            "dataType": "int64",
+            "sourceColumn": "NT",
+            "summarizeBy": "none",
+            "lineageTag": "9c9d5e80-549e-5191-a1fc-c5ce97058b70"
+          },
+          {
+            "name": "NC",
+            "dataType": "int64",
+            "sourceColumn": "NC",
+            "summarizeBy": "none",
+            "lineageTag": "5a661ffd-0fe6-55c6-b554-4322457da3ba"
+          },
+          {
+            "name": "YT",
+            "dataType": "int64",
+            "sourceColumn": "YT",
+            "summarizeBy": "none",
+            "lineageTag": "bf163636-190c-5a85-aab7-d512bd457253"
+          },
+          {
+            "name": "YC",
+            "dataType": "int64",
+            "sourceColumn": "YC",
+            "summarizeBy": "none",
+            "lineageTag": "151a1077-c11e-543c-831b-6e600bf4b1c3"
+          },
+          {
+            "name": "Treat",
+            "dataType": "double",
+            "sourceColumn": "Treat",
+            "summarizeBy": "none",
+            "lineageTag": "56d6fcb9-18a0-5ba0-85aa-0bc99dfcd1e0"
+          },
+          {
+            "name": "ControlRate",
+            "dataType": "double",
+            "sourceColumn": "ControlRate",
+            "summarizeBy": "none",
+            "lineageTag": "d8f310f1-a3b0-51d5-bc56-52810ca83f84"
+          },
+          {
+            "name": "Delta",
+            "dataType": "double",
+            "sourceColumn": "Delta",
+            "summarizeBy": "none",
+            "lineageTag": "390c21df-7423-5b65-95f2-58e3a523abd1"
+          },
+          {
+            "name": "Low",
+            "dataType": "double",
+            "sourceColumn": "Low",
+            "summarizeBy": "none",
+            "lineageTag": "cc4b2c35-b711-5df5-b630-e448420e074d"
+          },
+          {
+            "name": "High",
+            "dataType": "double",
+            "sourceColumn": "High",
+            "summarizeBy": "none",
+            "lineageTag": "ba934978-ff97-56d2-8582-fe202a883e3d"
+          },
+          {
+            "name": "Relative",
+            "dataType": "double",
+            "sourceColumn": "Relative",
+            "summarizeBy": "none",
+            "lineageTag": "526f71a6-8e6a-5f22-af0b-d896f9b1990b"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Effects",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "Table.TransformColumnTypes(",
+                "    #table({\"Scope\", \"Outcome\", \"NT\", \"NC\", \"YT\", \"YC\", \"Treat\", \"ControlRate\", \"Delta\", \"Low\", \"High\", \"Relative\"}, {",
+                "        {\"All\", \"Conversion\", 11882655, 2096937, 36711, 4063, 0.0030894611, 0.001937588, 11.5187305213, 10.8450455232, 12.1924155194, 0.5944881177},",
+                "        {\"Test\", \"Conversion\", 4753271, 838445, 14750, 1639, 0.0031031262, 0.0019548092, 11.483170468, 10.4136269057, 12.5527140303, 0.5874317793},",
+                "        {\"Train\", \"Conversion\", 7129384, 1258492, 21961, 2424, 0.0030803503, 0.0019261147, 11.5423553306, 10.6750072883, 12.4097033728, 0.5992558517},",
+                "        {\"All\", \"Visit\", 11882655, 2096937, 576824, 80105, 0.04854336, 0.0382009569, 103.424031292, 100.5562294406, 106.2918331434, 0.2707367554},",
+                "        {\"Test\", \"Visit\", 4753271, 838445, 230134, 32270, 0.0484159224, 0.0384879151, 99.2800729619, 94.7326265653, 103.8275193584, 0.2579512884},",
+                "        {\"Train\", \"Visit\", 7129384, 1258492, 346690, 47835, 0.0486283247, 0.0380097768, 106.185479107, 102.4902793595, 109.8806788545, 0.2793635956}",
+                "    }),",
+                "    {{\"Scope\", type text}, {\"Outcome\", type text}, {\"NT\", Int64.Type}, {\"NC\", Int64.Type}, {\"YT\", Int64.Type}, {\"YC\", Int64.Type}, {\"Treat\", type number}, {\"ControlRate\", type number}, {\"Delta\", type number}, {\"Low\", type number}, {\"High\", type number}, {\"Relative\", type number}},",
+                "    \"en-US\"",
+                ")"
+              ]
+            }
+          }
+        ],
+        "measures": [
+          {
+            "name": "Treatment rate",
+            "expression": "SELECTEDVALUE('Effects'[Treat])",
+            "formatString": "0.000%",
+            "lineageTag": "f5ddf084-8f1e-5f7c-8abf-7bf8146778d6"
+          },
+          {
+            "name": "Holdout rate",
+            "expression": "SELECTEDVALUE('Effects'[ControlRate])",
+            "formatString": "0.000%",
+            "lineageTag": "ac9d4d28-ab93-5dd8-812c-7bab3fdaeb64"
+          },
+          {
+            "name": "Lift bp",
+            "expression": "SELECTEDVALUE('Effects'[Delta])",
+            "formatString": "#,0.00",
+            "lineageTag": "a7c78cbe-76a8-544e-bf9c-cddcb94f399c"
+          },
+          {
+            "name": "Relative lift",
+            "expression": "SELECTEDVALUE('Effects'[Relative])",
+            "formatString": "0.000%",
+            "lineageTag": "d5cf3e96-42dd-557f-b600-1f58217a33b3"
+          },
+          {
+            "name": "Lower bp",
+            "expression": "SELECTEDVALUE('Effects'[Low])",
+            "formatString": "#,0.00",
+            "lineageTag": "2bf5bcab-8e4e-5b94-a4e1-aac0a045bca3"
+          },
+          {
+            "name": "Upper bp",
+            "expression": "SELECTEDVALUE('Effects'[High])",
+            "formatString": "#,0.00",
+            "lineageTag": "04b39b0e-0f90-558c-b949-59f42933bf1f"
+          }
+        ]
+      },
+      {
+        "name": "Evaluation",
+        "lineageTag": "24ea008b-ffbc-511a-95a0-96a7bd91cb26",
+        "columns": [
+          {
+            "name": "Band",
+            "dataType": "string",
+            "sourceColumn": "Band",
+            "summarizeBy": "none",
+            "lineageTag": "56704138-ecb9-596c-a73d-7f3fd905f890"
+          },
+          {
+            "name": "LiftRank",
+            "dataType": "int64",
+            "sourceColumn": "LiftRank",
+            "summarizeBy": "none",
+            "lineageTag": "5f92c25a-6ff7-5744-b7ea-bd5d41f92c21"
+          },
+          {
+            "name": "ResponseRank",
+            "dataType": "int64",
+            "sourceColumn": "ResponseRank",
+            "summarizeBy": "none",
+            "lineageTag": "489ca9a0-c4d0-5d6b-b66e-669131b8f2c6"
+          },
+          {
+            "name": "TrainDiff",
+            "dataType": "double",
+            "sourceColumn": "TrainDiff",
+            "summarizeBy": "none",
+            "lineageTag": "7f46b452-870c-5d7c-8d88-61e6ccf0fb2e"
+          },
+          {
+            "name": "TestDiff",
+            "dataType": "double",
+            "sourceColumn": "TestDiff",
+            "summarizeBy": "none",
+            "lineageTag": "37e7d439-89fc-50b3-a549-287730a212d9"
+          },
+          {
+            "name": "SizeN",
+            "dataType": "int64",
+            "sourceColumn": "SizeN",
+            "summarizeBy": "none",
+            "lineageTag": "d8c70920-0afe-5b74-a84b-453ae265a8dd"
+          },
+          {
+            "name": "NT",
+            "dataType": "int64",
+            "sourceColumn": "NT",
+            "summarizeBy": "none",
+            "lineageTag": "2b1a01e0-18b5-5dd3-996d-9db98a1752e8"
+          },
+          {
+            "name": "NC",
+            "dataType": "int64",
+            "sourceColumn": "NC",
+            "summarizeBy": "none",
+            "lineageTag": "625215eb-2ccc-589c-b7b9-856ced6f7b96"
+          },
+          {
+            "name": "RateT",
+            "dataType": "double",
+            "sourceColumn": "RateT",
+            "summarizeBy": "none",
+            "lineageTag": "4ff562a3-8853-5c8c-b280-4df596accdf9"
+          },
+          {
+            "name": "RateC",
+            "dataType": "double",
+            "sourceColumn": "RateC",
+            "summarizeBy": "none",
+            "lineageTag": "e1dbc55c-f792-54f6-a12a-e416e915bcf4"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Evaluation",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "Table.TransformColumnTypes(",
+                "    #table({\"Band\", \"LiftRank\", \"ResponseRank\", \"TrainDiff\", \"TestDiff\", \"SizeN\", \"NT\", \"NC\", \"RateT\", \"RateC\"}, {",
+                "        {\"S01\", 1, 1, 68.9359892568, 66.9604398153, 498141, 432202, 65939, 0.0176607235, 0.0109646795},",
+                "        {\"S03\", 2, 2, 15.4582378973, 19.1607733673, 740668, 630718, 109950, 0.0047628259, 0.0028467485},",
+                "        {\"S02\", 3, 3, 4.3785354751, 3.8397945798, 1578663, 1335704, 242959, 0.0019315657, 0.0015475862},",
+                "        {\"S05\", 4, 4, 4.1701619169, 3.6627988958, 475422, 404106, 71316, 0.0012496721, 0.0008833922},",
+                "        {\"S04\", 5, 5, 3.0323229528, 1.8907324372, 279994, 237466, 42528, 0.0012001718, 0.0010110986},",
+                "        {\"S07\", 6, 6, 1.8854182756, 0.4197371193, 565974, 480317, 85657, 0.0007307674, 0.0006887937},",
+                "        {\"S09\", 7, 9, 1.1464866072, 1.1834972075, 446059, 379014, 67045, 0.0003271647, 0.000208815},",
+                "        {\"S10\", 8, 10, 0.6182039992, -0.2601797212, 350257, 297255, 53002, 0.0002758574, 0.0003018754},",
+                "        {\"S08\", 9, 7, 0.4266093841, 0.4193641919, 368427, 311711, 56716, 0.0003593072, 0.0003173708},",
+                "        {\"S06\", 10, 8, -0.0749656248, -0.2076465779, 288111, 244778, 43333, 0.0003023148, 0.0003230794}",
+                "    }),",
+                "    {{\"Band\", type text}, {\"LiftRank\", Int64.Type}, {\"ResponseRank\", Int64.Type}, {\"TrainDiff\", type number}, {\"TestDiff\", type number}, {\"SizeN\", Int64.Type}, {\"NT\", Int64.Type}, {\"NC\", Int64.Type}, {\"RateT\", type number}, {\"RateC\", type number}},",
+                "    \"en-US\"",
+                ")"
+              ]
+            }
+          }
+        ],
+        "measures": [
+          {
+            "name": "Test users",
+            "expression": "SUM('Evaluation'[SizeN])",
+            "formatString": "#,0",
+            "lineageTag": "0d377ba1-4bf0-56d4-a7c9-7f44e6e22db5"
+          },
+          {
+            "name": "Train bp",
+            "expression": "SELECTEDVALUE('Evaluation'[TrainDiff])",
+            "formatString": "#,0.00",
+            "lineageTag": "d0032d7c-0138-55f4-90bb-5c277f73f763"
+          },
+          {
+            "name": "Test bp",
+            "expression": "SELECTEDVALUE('Evaluation'[TestDiff])",
+            "formatString": "#,0.00",
+            "lineageTag": "0ecbaaae-a27b-5058-8d69-e215aa0fd0c7"
+          },
+          {
+            "name": "Training rank",
+            "expression": "SELECTEDVALUE('Evaluation'[LiftRank])",
+            "formatString": "#,0",
+            "lineageTag": "0868a382-4ef1-582c-9a60-84dcda7666e6"
+          },
+          {
+            "name": "Bands",
+            "expression": "COUNTROWS('Evaluation')",
+            "formatString": "#,0",
+            "lineageTag": "ba88fd73-3f4c-5d36-b0c2-beded3f7ccf3"
+          },
+          {
+            "name": "Positive",
+            "expression": "COUNTROWS(FILTER('Evaluation','Evaluation'[TestDiff]>0))+0",
+            "formatString": "#,0",
+            "lineageTag": "232fa66d-a01e-5f4f-a54e-5899fe965d11"
+          },
+          {
+            "name": "Top test bp",
+            "expression": "MAX('Evaluation'[TestDiff])",
+            "formatString": "#,0.00",
+            "lineageTag": "bdd2ebc4-1164-5274-b305-d8c05196e98a"
+          }
+        ]
+      },
+      {
+        "name": "Policies",
+        "lineageTag": "5f8f9cae-0589-5d1b-97e5-ddad177656f2",
+        "columns": [
+          {
+            "name": "Capacity",
+            "dataType": "string",
+            "sourceColumn": "Capacity",
+            "summarizeBy": "none",
+            "lineageTag": "ab88796b-8b5e-582c-a8b1-751db459ab11"
+          },
+          {
+            "name": "Method",
+            "dataType": "string",
+            "sourceColumn": "Method",
+            "summarizeBy": "none",
+            "lineageTag": "28cdc411-f871-5d29-846b-4a85b60e2a1c"
+          },
+          {
+            "name": "Gain",
+            "dataType": "double",
+            "sourceColumn": "Gain",
+            "summarizeBy": "none",
+            "lineageTag": "77bfe5e9-246d-5dd5-bb41-4a3d68cfdae5"
+          },
+          {
+            "name": "Bottom",
+            "dataType": "double",
+            "sourceColumn": "Bottom",
+            "summarizeBy": "none",
+            "lineageTag": "96b0eb03-6ae4-5df4-b4fe-1d3fdfb088b2"
+          },
+          {
+            "name": "Top",
+            "dataType": "double",
+            "sourceColumn": "Top",
+            "summarizeBy": "none",
+            "lineageTag": "1b73d439-2bbd-5e24-9ffd-92e0e229850f"
+          },
+          {
+            "name": "Advantage",
+            "dataType": "double",
+            "sourceColumn": "Advantage",
+            "summarizeBy": "none",
+            "lineageTag": "7a998d75-6e06-5ea5-976d-e670d9e63f1a"
+          },
+          {
+            "name": "LowerDiff",
+            "dataType": "double",
+            "sourceColumn": "LowerDiff",
+            "summarizeBy": "none",
+            "lineageTag": "78ebf579-3aca-5f83-8ffc-dee644c3945e"
+          },
+          {
+            "name": "UpperDiff",
+            "dataType": "double",
+            "sourceColumn": "UpperDiff",
+            "summarizeBy": "none",
+            "lineageTag": "42bcd677-ddc2-5aba-af9a-b46724e411ca"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Policies",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "Table.TransformColumnTypes(",
+                "    #table({\"Capacity\", \"Method\", \"Gain\", \"Bottom\", \"Top\", \"Advantage\", \"LowerDiff\", \"UpperDiff\"}, {",
+                "        {\"20%\", \"Uniform\", 10.1308869442, 9.0193575212, 11.2424163672, 0.0, 0.0, 0.0},",
+                "        {\"20%\", \"Response\", 40.4520671705, 36.0324554525, 44.8716788885, 30.3211802263, 26.764595142, 33.8777653106},",
+                "        {\"20%\", \"Uplift\", 40.4520671705, 36.0324554525, 44.8716788885, 30.3211802263, 26.764595142, 33.8777653106},",
+                "        {\"40%\", \"Uniform\", 10.1308869442, 9.0193575212, 11.2424163672, 0.0, 0.0, 0.0},",
+                "        {\"40%\", \"Response\", 22.9711042058, 20.5422102469, 25.3999981648, 12.8402172616, 11.3781684443, 14.3022660789},",
+                "        {\"40%\", \"Uplift\", 22.9711042058, 20.5422102469, 25.3999981648, 12.8402172616, 11.3781684443, 14.3022660789},",
+                "        {\"60%\", \"Uniform\", 10.1308869442, 9.0193575212, 11.2424163672, 0.0, 0.0, 0.0},",
+                "        {\"60%\", \"Response\", 16.5328230607, 14.7597988193, 18.3058473021, 6.4019361165, 5.6332951992, 7.1705770337},",
+                "        {\"60%\", \"Uplift\", 16.5328230607, 14.7597988193, 18.3058473021, 6.4019361165, 5.6332951992, 7.1705770337},",
+                "        {\"80%\", \"Uniform\", 10.1308869442, 9.0193575212, 11.2424163672, 0.0, 0.0, 0.0},",
+                "        {\"80%\", \"Response\", 12.5761628522, 11.2040302454, 13.948295459, 2.445275908, 2.1235649068, 2.7669869091},",
+                "        {\"80%\", \"Uplift\", 12.6333033495, 11.2633403304, 14.0032663686, 2.5024164053, 2.1785946991, 2.8262381115},",
+                "        {\"100%\", \"Uniform\", 10.1308869442, 9.0193575212, 11.2424163672, 0.0, 0.0, 0.0},",
+                "        {\"100%\", \"Response\", 10.1308869442, 9.0193575212, 11.2424163672, 0.0, 0.0, 0.0},",
+                "        {\"100%\", \"Uplift\", 10.1308869442, 9.0193575212, 11.2424163672, 0.0, 0.0, 0.0}",
+                "    }),",
+                "    {{\"Capacity\", type text}, {\"Method\", type text}, {\"Gain\", type number}, {\"Bottom\", type number}, {\"Top\", type number}, {\"Advantage\", type number}, {\"LowerDiff\", type number}, {\"UpperDiff\", type number}},",
+                "    \"en-US\"",
+                ")"
+              ]
+            }
+          }
+        ],
+        "measures": [
+          {
+            "name": "Gain per 10k",
+            "expression": "SELECTEDVALUE('Policies'[Gain])",
+            "formatString": "#,0.00",
+            "lineageTag": "c7382209-e4fb-5611-b978-9a9516318246"
+          },
+          {
+            "name": "Vs uniform",
+            "expression": "SELECTEDVALUE('Policies'[Advantage])",
+            "formatString": "#,0.00",
+            "lineageTag": "8ef11107-3183-5962-b3b9-deadee9ff27b"
+          },
+          {
+            "name": "Adv low",
+            "expression": "SELECTEDVALUE('Policies'[LowerDiff])",
+            "formatString": "#,0.00",
+            "lineageTag": "0223e142-058a-56ef-9063-9a18a0fa5eb1"
+          },
+          {
+            "name": "Adv high",
+            "expression": "SELECTEDVALUE('Policies'[UpperDiff])",
+            "formatString": "#,0.00",
+            "lineageTag": "80a14ee3-55d7-5407-998e-402e1cf297c7"
+          },
+          {
+            "name": "Uniform gain",
+            "expression": "CALCULATE([Gain per 10k],'Policies'[Method]=\"Uniform\")",
+            "formatString": "#,0.00",
+            "lineageTag": "9ffba02f-4621-5df3-b0b1-ebf2ba02f748"
+          },
+          {
+            "name": "Response gain",
+            "expression": "CALCULATE([Gain per 10k],'Policies'[Method]=\"Response\")",
+            "formatString": "#,0.00",
+            "lineageTag": "5c99c912-fb22-5dc8-97ed-2d3eda12ebb4"
+          },
+          {
+            "name": "Uplift gain",
+            "expression": "CALCULATE([Gain per 10k],'Policies'[Method]=\"Uplift\")",
+            "formatString": "#,0.00",
+            "lineageTag": "0fbb49f9-e7ce-51f0-835f-55a3ff853de1"
+          },
+          {
+            "name": "Uplift edge",
+            "expression": "[Uplift gain]-[Response gain]",
+            "formatString": "#,0.00",
+            "lineageTag": "ce86d389-3c5a-5e7d-a4f7-4e4c57ff1e15"
+          }
+        ]
+      },
+      {
+        "name": "Economics",
+        "lineageTag": "01980ad9-fe97-5a1c-af8c-0a4602e1d02d",
+        "columns": [
+          {
+            "name": "Capacity",
+            "dataType": "string",
+            "sourceColumn": "Capacity",
+            "summarizeBy": "none",
+            "lineageTag": "db27a6dc-4899-56e5-a3ce-977bfa1022f0"
+          },
+          {
+            "name": "Method",
+            "dataType": "string",
+            "sourceColumn": "Method",
+            "summarizeBy": "none",
+            "lineageTag": "b1df512d-3e8c-5906-aa1e-7aa58942c403"
+          },
+          {
+            "name": "CostCase",
+            "dataType": "string",
+            "sourceColumn": "CostCase",
+            "summarizeBy": "none",
+            "lineageTag": "6badc114-c998-56b6-a314-e88ab85bb13b"
+          },
+          {
+            "name": "ReachN",
+            "dataType": "int64",
+            "sourceColumn": "ReachN",
+            "summarizeBy": "none",
+            "lineageTag": "b41ae40b-c3c1-5749-aa2a-ab03dd520373"
+          },
+          {
+            "name": "Spend",
+            "dataType": "double",
+            "sourceColumn": "Spend",
+            "summarizeBy": "none",
+            "lineageTag": "eefedb0e-5529-5ec4-b449-6ec8f90cf0c5"
+          },
+          {
+            "name": "Extra",
+            "dataType": "double",
+            "sourceColumn": "Extra",
+            "summarizeBy": "none",
+            "lineageTag": "8daf6ebb-7389-5424-94b0-cbe1977e7317"
+          },
+          {
+            "name": "BreakEven",
+            "dataType": "double",
+            "sourceColumn": "BreakEven",
+            "summarizeBy": "none",
+            "lineageTag": "c3d9f2f0-3ad9-5f52-acec-a197d6c15164"
+          },
+          {
+            "name": "NetValue",
+            "dataType": "double",
+            "sourceColumn": "NetValue",
+            "summarizeBy": "none",
+            "lineageTag": "4296dd04-6ba2-567e-9f28-f2715cf9987e"
+          },
+          {
+            "name": "Downside",
+            "dataType": "double",
+            "sourceColumn": "Downside",
+            "summarizeBy": "none",
+            "lineageTag": "7f37655b-47fc-5414-8827-6498f8eb2df1"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Economics",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "Table.TransformColumnTypes(",
+                "    #table({\"Capacity\", \"Method\", \"CostCase\", \"ReachN\", \"Spend\", \"Extra\", \"BreakEven\", \"NetValue\", \"Downside\"}, {",
+                "        {\"20%\", \"Uniform\", \"INR 0.25\", 20000, 5000.0, 20.2617738885, 1.0130886944, 15261.773888474, 13038.7150424801},",
+                "        {\"20%\", \"Uniform\", \"INR 0.50\", 20000, 10000.0, 20.2617738885, 1.0130886944, 10261.773888474, 8038.7150424801},",
+                "        {\"20%\", \"Uniform\", \"INR 1.00\", 20000, 20000, 20.2617738885, 1.0130886944, 261.773888474, -1961.2849575199},",
+                "        {\"20%\", \"Uniform\", \"INR 2.00\", 20000, 40000, 20.2617738885, 1.0130886944, -19738.226111526, -21961.2849575199},",
+                "        {\"20%\", \"Uniform\", \"INR 4.00\", 20000, 80000, 20.2617738885, 1.0130886944, -59738.226111526, -61961.2849575199},",
+                "        {\"20%\", \"Response\", \"INR 0.25\", 20000, 5000.0, 80.9041343411, 4.0452067171, 75904.1343410577, 67064.9109050689},",
+                "        {\"20%\", \"Response\", \"INR 0.50\", 20000, 10000.0, 80.9041343411, 4.0452067171, 70904.1343410577, 62064.9109050689},",
+                "        {\"20%\", \"Response\", \"INR 1.00\", 20000, 20000, 80.9041343411, 4.0452067171, 60904.1343410577, 52064.9109050689},",
+                "        {\"20%\", \"Response\", \"INR 2.00\", 20000, 40000, 80.9041343411, 4.0452067171, 40904.1343410577, 32064.9109050689},",
+                "        {\"20%\", \"Response\", \"INR 4.00\", 20000, 80000, 80.9041343411, 4.0452067171, 904.1343410577, -7935.0890949311},",
+                "        {\"20%\", \"Uplift\", \"INR 0.25\", 20000, 5000.0, 80.9041343411, 4.0452067171, 75904.1343410577, 67064.9109050689},",
+                "        {\"20%\", \"Uplift\", \"INR 0.50\", 20000, 10000.0, 80.9041343411, 4.0452067171, 70904.1343410577, 62064.9109050689},",
+                "        {\"20%\", \"Uplift\", \"INR 1.00\", 20000, 20000, 80.9041343411, 4.0452067171, 60904.1343410577, 52064.9109050689},",
+                "        {\"20%\", \"Uplift\", \"INR 2.00\", 20000, 40000, 80.9041343411, 4.0452067171, 40904.1343410577, 32064.9109050689},",
+                "        {\"20%\", \"Uplift\", \"INR 4.00\", 20000, 80000, 80.9041343411, 4.0452067171, 904.1343410577, -7935.0890949311},",
+                "        {\"40%\", \"Uniform\", \"INR 0.25\", 40000, 10000.0, 40.5235477769, 1.0130886944, 30523.5477769479, 26077.4300849603},",
+                "        {\"40%\", \"Uniform\", \"INR 0.50\", 40000, 20000.0, 40.5235477769, 1.0130886944, 20523.5477769479, 16077.4300849603},",
+                "        {\"40%\", \"Uniform\", \"INR 1.00\", 40000, 40000, 40.5235477769, 1.0130886944, 523.5477769479, -3922.5699150397},",
+                "        {\"40%\", \"Uniform\", \"INR 2.00\", 40000, 80000, 40.5235477769, 1.0130886944, -39476.4522230521, -43922.5699150397},",
+                "        {\"40%\", \"Uniform\", \"INR 4.00\", 40000, 160000, 40.5235477769, 1.0130886944, -119476.4522230521, -123922.5699150398},",
+                "        {\"40%\", \"Response\", \"INR 0.25\", 40000, 10000.0, 91.8844168234, 2.2971104206, 81884.4168233962, 72168.8409876245},",
+                "        {\"40%\", \"Response\", \"INR 0.50\", 40000, 20000.0, 91.8844168234, 2.2971104206, 71884.4168233962, 62168.8409876245},",
+                "        {\"40%\", \"Response\", \"INR 1.00\", 40000, 40000, 91.8844168234, 2.2971104206, 51884.4168233962, 42168.8409876245},",
+                "        {\"40%\", \"Response\", \"INR 2.00\", 40000, 80000, 91.8844168234, 2.2971104206, 11884.4168233962, 2168.8409876245},",
+                "        {\"40%\", \"Response\", \"INR 4.00\", 40000, 160000, 91.8844168234, 2.2971104206, -68115.5831766038, -77831.1590123755},",
+                "        {\"40%\", \"Uplift\", \"INR 0.25\", 40000, 10000.0, 91.8844168234, 2.2971104206, 81884.4168233962, 72168.8409876245},",
+                "        {\"40%\", \"Uplift\", \"INR 0.50\", 40000, 20000.0, 91.8844168234, 2.2971104206, 71884.4168233962, 62168.8409876245},",
+                "        {\"40%\", \"Uplift\", \"INR 1.00\", 40000, 40000, 91.8844168234, 2.2971104206, 51884.4168233962, 42168.8409876245},",
+                "        {\"40%\", \"Uplift\", \"INR 2.00\", 40000, 80000, 91.8844168234, 2.2971104206, 11884.4168233962, 2168.8409876245},",
+                "        {\"40%\", \"Uplift\", \"INR 4.00\", 40000, 160000, 91.8844168234, 2.2971104206, -68115.5831766038, -77831.1590123755},",
+                "        {\"60%\", \"Uniform\", \"INR 0.25\", 60000, 15000.0, 60.7853216654, 1.0130886944, 45785.3216654219, 39116.1451274404},",
+                "        {\"60%\", \"Uniform\", \"INR 0.50\", 60000, 30000.0, 60.7853216654, 1.0130886944, 30785.3216654219, 24116.1451274404},",
+                "        {\"60%\", \"Uniform\", \"INR 1.00\", 60000, 60000, 60.7853216654, 1.0130886944, 785.3216654219, -5883.8548725596},",
+                "        {\"60%\", \"Uniform\", \"INR 2.00\", 60000, 120000, 60.7853216654, 1.0130886944, -59214.6783345781, -65883.8548725596},",
+                "        {\"60%\", \"Uniform\", \"INR 4.00\", 60000, 240000, 60.7853216654, 1.0130886944, -179214.6783345781, -185883.8548725596},",
+                "        {\"60%\", \"Response\", \"INR 0.25\", 60000, 15000.0, 99.1969383641, 1.6532823061, 84196.9383641298, 73558.792915722},",
+                "        {\"60%\", \"Response\", \"INR 0.50\", 60000, 30000.0, 99.1969383641, 1.6532823061, 69196.9383641298, 58558.792915722},",
+                "        {\"60%\", \"Response\", \"INR 1.00\", 60000, 60000, 99.1969383641, 1.6532823061, 39196.9383641298, 28558.792915722},",
+                "        {\"60%\", \"Response\", \"INR 2.00\", 60000, 120000, 99.1969383641, 1.6532823061, -20803.0616358702, -31441.207084278},",
+                "        {\"60%\", \"Response\", \"INR 4.00\", 60000, 240000, 99.1969383641, 1.6532823061, -140803.0616358702, -151441.207084278},",
+                "        {\"60%\", \"Uplift\", \"INR 0.25\", 60000, 15000.0, 99.1969383641, 1.6532823061, 84196.9383641298, 73558.792915722},",
+                "        {\"60%\", \"Uplift\", \"INR 0.50\", 60000, 30000.0, 99.1969383641, 1.6532823061, 69196.9383641298, 58558.792915722},",
+                "        {\"60%\", \"Uplift\", \"INR 1.00\", 60000, 60000, 99.1969383641, 1.6532823061, 39196.9383641298, 28558.792915722},",
+                "        {\"60%\", \"Uplift\", \"INR 2.00\", 60000, 120000, 99.1969383641, 1.6532823061, -20803.0616358702, -31441.207084278},",
+                "        {\"60%\", \"Uplift\", \"INR 4.00\", 60000, 240000, 99.1969383641, 1.6532823061, -140803.0616358702, -151441.207084278},",
+                "        {\"80%\", \"Uniform\", \"INR 0.25\", 80000, 20000.0, 81.0470955539, 1.0130886944, 61047.0955538959, 52154.8601699205},",
+                "        {\"80%\", \"Uniform\", \"INR 0.50\", 80000, 40000.0, 81.0470955539, 1.0130886944, 41047.0955538959, 32154.8601699205},",
+                "        {\"80%\", \"Uniform\", \"INR 1.00\", 80000, 80000, 81.0470955539, 1.0130886944, 1047.0955538959, -7845.1398300795},",
+                "        {\"80%\", \"Uniform\", \"INR 2.00\", 80000, 160000, 81.0470955539, 1.0130886944, -78952.9044461041, -87845.1398300795},",
+                "        {\"80%\", \"Uniform\", \"INR 4.00\", 80000, 320000, 81.0470955539, 1.0130886944, -238952.9044461041, -247845.1398300795},",
+                "        {\"80%\", \"Response\", \"INR 0.25\", 80000, 20000.0, 100.6093028177, 1.2576162852, 80609.3028176726, 69632.2419629942},",
+                "        {\"80%\", \"Response\", \"INR 0.50\", 80000, 40000.0, 100.6093028177, 1.2576162852, 60609.3028176726, 49632.2419629942},",
+                "        {\"80%\", \"Response\", \"INR 1.00\", 80000, 80000, 100.6093028177, 1.2576162852, 20609.3028176726, 9632.2419629942},",
+                "        {\"80%\", \"Response\", \"INR 2.00\", 80000, 160000, 100.6093028177, 1.2576162852, -59390.6971823274, -70367.7580370058},",
+                "        {\"80%\", \"Response\", \"INR 4.00\", 80000, 320000, 100.6093028177, 1.2576162852, -219390.6971823274, -230367.7580370058},",
+                "        {\"80%\", \"Uplift\", \"INR 0.25\", 80000, 20000.0, 101.066426796, 1.2633303349, 81066.4267959643, 70106.7226430042},",
+                "        {\"80%\", \"Uplift\", \"INR 0.50\", 80000, 40000.0, 101.066426796, 1.2633303349, 61066.4267959643, 50106.7226430042},",
+                "        {\"80%\", \"Uplift\", \"INR 1.00\", 80000, 80000, 101.066426796, 1.2633303349, 21066.4267959643, 10106.7226430042},",
+                "        {\"80%\", \"Uplift\", \"INR 2.00\", 80000, 160000, 101.066426796, 1.2633303349, -58933.5732040357, -69893.2773569958},",
+                "        {\"80%\", \"Uplift\", \"INR 4.00\", 80000, 320000, 101.066426796, 1.2633303349, -218933.5732040357, -229893.2773569958},",
+                "        {\"100%\", \"Uniform\", \"INR 0.25\", 100000, 25000.0, 101.3088694424, 1.0130886944, 76308.8694423698, 65193.5752124006},",
+                "        {\"100%\", \"Uniform\", \"INR 0.50\", 100000, 50000.0, 101.3088694424, 1.0130886944, 51308.8694423698, 40193.5752124006},",
+                "        {\"100%\", \"Uniform\", \"INR 1.00\", 100000, 100000, 101.3088694424, 1.0130886944, 1308.8694423698, -9806.4247875994},",
+                "        {\"100%\", \"Uniform\", \"INR 2.00\", 100000, 200000, 101.3088694424, 1.0130886944, -98691.1305576302, -109806.4247875994},",
+                "        {\"100%\", \"Uniform\", \"INR 4.00\", 100000, 400000, 101.3088694424, 1.0130886944, -298691.1305576302, -309806.4247875994},",
+                "        {\"100%\", \"Response\", \"INR 0.25\", 100000, 25000.0, 101.3088694424, 1.0130886944, 76308.8694423698, 65193.5752124006},",
+                "        {\"100%\", \"Response\", \"INR 0.50\", 100000, 50000.0, 101.3088694424, 1.0130886944, 51308.8694423698, 40193.5752124006},",
+                "        {\"100%\", \"Response\", \"INR 1.00\", 100000, 100000, 101.3088694424, 1.0130886944, 1308.8694423698, -9806.4247875994},",
+                "        {\"100%\", \"Response\", \"INR 2.00\", 100000, 200000, 101.3088694424, 1.0130886944, -98691.1305576302, -109806.4247875994},",
+                "        {\"100%\", \"Response\", \"INR 4.00\", 100000, 400000, 101.3088694424, 1.0130886944, -298691.1305576302, -309806.4247875994},",
+                "        {\"100%\", \"Uplift\", \"INR 0.25\", 100000, 25000.0, 101.3088694424, 1.0130886944, 76308.8694423698, 65193.5752124006},",
+                "        {\"100%\", \"Uplift\", \"INR 0.50\", 100000, 50000.0, 101.3088694424, 1.0130886944, 51308.8694423698, 40193.5752124006},",
+                "        {\"100%\", \"Uplift\", \"INR 1.00\", 100000, 100000, 101.3088694424, 1.0130886944, 1308.8694423698, -9806.4247875994},",
+                "        {\"100%\", \"Uplift\", \"INR 2.00\", 100000, 200000, 101.3088694424, 1.0130886944, -98691.1305576302, -109806.4247875994},",
+                "        {\"100%\", \"Uplift\", \"INR 4.00\", 100000, 400000, 101.3088694424, 1.0130886944, -298691.1305576302, -309806.4247875994}",
+                "    }),",
+                "    {{\"Capacity\", type text}, {\"Method\", type text}, {\"CostCase\", type text}, {\"ReachN\", Int64.Type}, {\"Spend\", type number}, {\"Extra\", type number}, {\"BreakEven\", type number}, {\"NetValue\", type number}, {\"Downside\", type number}},",
+                "    \"en-US\"",
+                ")"
+              ]
+            }
+          }
+        ],
+        "measures": [
+          {
+            "name": "Assigned",
+            "expression": "SELECTEDVALUE('Economics'[ReachN])",
+            "formatString": "#,0",
+            "lineageTag": "3bf77b34-9ed0-593c-8151-8e6ed532943c"
+          },
+          {
+            "name": "Spend INR",
+            "expression": "SELECTEDVALUE('Economics'[Spend])",
+            "formatString": "#,0",
+            "lineageTag": "014e2ad0-c421-52fa-9ee6-9d9b20c19a23"
+          },
+          {
+            "name": "Extra sales",
+            "expression": "SELECTEDVALUE('Economics'[Extra])",
+            "formatString": "#,0.00",
+            "lineageTag": "5e5660ea-3d37-5702-9108-c2e93c44407c"
+          },
+          {
+            "name": "Net INR",
+            "expression": "SELECTEDVALUE('Economics'[NetValue])",
+            "formatString": "#,0.00",
+            "lineageTag": "19962055-7ee1-584d-8fba-f359bd5336f9"
+          },
+          {
+            "name": "Break-even INR",
+            "expression": "SELECTEDVALUE('Economics'[BreakEven])",
+            "formatString": "#,0.00",
+            "lineageTag": "9bd985c6-0fd0-55ac-8ba9-0061bed38324"
+          },
+          {
+            "name": "Low net INR",
+            "expression": "SELECTEDVALUE('Economics'[Downside])",
+            "formatString": "#,0.00",
+            "lineageTag": "f294f2fa-1184-5b22-88c2-88385cb800ec"
+          },
+          {
+            "name": "Best net INR",
+            "expression": "MAX('Economics'[NetValue])",
+            "formatString": "#,0.00",
+            "lineageTag": "4fb76f9b-37fd-5527-8778-11936c15c83b"
+          },
+          {
+            "name": "Lowest net INR",
+            "expression": "MIN('Economics'[NetValue])",
+            "formatString": "#,0.00",
+            "lineageTag": "57061464-1fcc-587d-9ae0-964e4ddc587f"
+          },
+          {
+            "name": "Max spend",
+            "expression": "MAX('Economics'[Spend])",
+            "formatString": "#,0",
+            "lineageTag": "9f754d01-2408-5e70-9e87-6e2766d3bdaa"
+          },
+          {
+            "name": "Max extra",
+            "expression": "MAX('Economics'[Extra])",
+            "formatString": "#,0.00",
+            "lineageTag": "6233a85d-f0e6-5041-a097-8627e83acd2b"
+          }
+        ]
+      },
+      {
+        "name": "Plan",
+        "lineageTag": "03e4d2c2-bb7a-5c19-8e46-c3902267cc28",
+        "columns": [
+          {
+            "name": "MDE",
+            "dataType": "string",
+            "sourceColumn": "MDE",
+            "summarizeBy": "none",
+            "lineageTag": "a3988b6c-6df7-598d-8284-6e7df96546ab"
+          },
+          {
+            "name": "BaseRate",
+            "dataType": "double",
+            "sourceColumn": "BaseRate",
+            "summarizeBy": "none",
+            "lineageTag": "8694386e-12cc-5b57-9f3e-9fea9b1c6f28"
+          },
+          {
+            "name": "TargetRate",
+            "dataType": "double",
+            "sourceColumn": "TargetRate",
+            "summarizeBy": "none",
+            "lineageTag": "2eb92499-d802-5a9d-b055-65b3041f2003"
+          },
+          {
+            "name": "ArmN",
+            "dataType": "int64",
+            "sourceColumn": "ArmN",
+            "summarizeBy": "none",
+            "lineageTag": "0bac902a-73a4-5df4-acbc-0812c44dd37c"
+          },
+          {
+            "name": "TotalN",
+            "dataType": "int64",
+            "sourceColumn": "TotalN",
+            "summarizeBy": "none",
+            "lineageTag": "4d29087e-16b6-51bc-8964-ab83956ca938"
+          },
+          {
+            "name": "PerTenK",
+            "dataType": "int64",
+            "sourceColumn": "PerTenK",
+            "summarizeBy": "none",
+            "lineageTag": "a9977e4a-ee29-5682-95c6-dca1048c53b5"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Plan",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "Table.TransformColumnTypes(",
+                "    #table({\"MDE\", \"BaseRate\", \"TargetRate\", \"ArmN\", \"TotalN\", \"PerTenK\"}, {",
+                "        {\"02 bp\", 0.001937588, 0.002137588, 798029, 1596058, 2},",
+                "        {\"04 bp\", 0.001937588, 0.002337588, 209277, 418554, 4},",
+                "        {\"06 bp\", 0.001937588, 0.002537588, 97353, 194706, 6},",
+                "        {\"08 bp\", 0.001937588, 0.002737588, 57202, 114404, 8},",
+                "        {\"10 bp\", 0.001937588, 0.002937588, 38172, 76344, 10},",
+                "        {\"12 bp\", 0.001937588, 0.003137588, 27593, 55186, 12}",
+                "    }),",
+                "    {{\"MDE\", type text}, {\"BaseRate\", type number}, {\"TargetRate\", type number}, {\"ArmN\", Int64.Type}, {\"TotalN\", Int64.Type}, {\"PerTenK\", Int64.Type}},",
+                "    \"en-US\"",
+                ")"
+              ]
+            }
+          }
+        ],
+        "measures": [
+          {
+            "name": "Control CVR",
+            "expression": "SELECTEDVALUE('Plan'[BaseRate])",
+            "formatString": "0.000%",
+            "lineageTag": "b94823c7-7462-5566-a492-64424fd772b7"
+          },
+          {
+            "name": "Target CVR",
+            "expression": "SELECTEDVALUE('Plan'[TargetRate])",
+            "formatString": "0.000%",
+            "lineageTag": "b0b3a3be-2781-537d-847e-ca4b3b6b4b68"
+          },
+          {
+            "name": "Per arm",
+            "expression": "SELECTEDVALUE('Plan'[ArmN])",
+            "formatString": "#,0",
+            "lineageTag": "c0bf011a-127e-5654-874d-735b39931b47"
+          },
+          {
+            "name": "Total sample",
+            "expression": "SELECTEDVALUE('Plan'[TotalN])",
+            "formatString": "#,0",
+            "lineageTag": "b89d4b72-d294-5fa6-ae62-242f226aebbe"
+          }
+        ]
+      }
+    ],
+    "annotations": [
+      {
+        "name": "__PBI_TimeIntelligenceEnabled",
+        "value": "0"
+      }
+    ]
+  }
+}

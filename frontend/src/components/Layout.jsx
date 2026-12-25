@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 
 const NAV = [
+  { to: '/', icon: BarChart2, label: 'Criteo study' },
   { to: '/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
   { to: '/campaigns', icon: Megaphone,        label: 'Campaigns' },
   { to: '/analytics', icon: BarChart2,         label: 'Analytics' },
@@ -42,7 +43,7 @@ export default function Layout() {
             </div>
             <div>
               <div style={{ fontWeight: 700, fontSize: 16 }}>AdPulse</div>
-              <div style={{ fontSize: 11, color: 'var(--text2)' }}>Analytics Platform</div>
+              <div style={{ fontSize: 11, color: 'var(--text2)' }}>Simulated campaign demo</div>
             </div>
           </div>
         </div>

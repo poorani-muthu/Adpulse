@@ -1,0 +1,83 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>AdPulse • Poorani Muthu</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1370px;background:#f1f4fa;font:15px/1.5 system-ui;color:#162d33;padding:2.2vw}header{display:flex;justify-content:space-between;align-items:center;font-size:13px;margin-bottom:17px}header b{font-size:19px}header b:before{content:'◩';color:#00846c;margin-right:9px}nav,#filters{display:flex;gap:7px;flex-wrap:wrap;margin:14px 0}button,select{background:white;border:1px solid #cbd7cf;border-radius:7px;color:inherit;font:inherit;padding:8px 13px;cursor:pointer}button:hover,.on{background:#253a6e;color:white}.hero{background:#182446;color:white;border-radius:14px;padding:25px 30px}small{font-size:12px;letter-spacing:1.6px;color:#a4e5bd;font-weight:bold;text-transform:uppercase}h1{font-size:clamp(23px,3vw,37px);letter-spacing:-1px;line-height:1.14;margin:12px 0}p{margin:0;color:#d6eae0}#cards,main{display:grid;gap:14px;grid-template-columns:repeat(4,1fr)}article,section{min-width:0;background:white;border:1px solid #dde4dc;padding:18px;border-radius:14px}article{font-size:14px}article:last-child{background:#dbf6ef}strong{display:block;font-size:clamp(21px,2.3vw,34px);line-height:1.25;margin-top:7px;letter-spacing:-.8px}main{grid-template-columns:42% 1fr;margin:14px 0}h2{font-size:16px;margin:0 0 15px}aside{border-left:4px solid #576ac5;background:#e5ebff;padding:16px 18px;border-radius:6px}footer{padding:15px 0;font-size:13px}a{color:#00665b}.sc{overflow:auto;max-height:360px}table{width:100%;border-collapse:collapse;white-space:nowrap;font-variant-numeric:tabular-nums;font-size:13px}td,th{padding:10px 8px;text-align:right;border-bottom:1px solid #e4ebe6}td:first-child,th:first-child{text-align:left}th{position:sticky;top:0;background:#e7efe9}tr:hover{background:#eff9f1}.bar{font-size:13px;margin:11px 0}.bar b{float:right}.rail{background:#e8eeeb;margin-top:4px;border-radius:4px}.rail div{background:#0d826e;height:12px;border-radius:4px}.bar:first-of-type .rail div{background:#576ac5}#filters label{font-size:13px}select{font-size:14px;margin-left:6px}#filters{align-items:center}#filters button{font-size:13px}#filters span{margin-left:auto;color:#4b635c;font-size:13px}
+@media(max-width:830px){main{display:block}section{margin-bottom:10px}#cards{grid-template-columns:repeat(2,1fr);gap:8px}article{padding:12px}button{font-size:13px;padding:7px}header{font-size:11px}.hero{padding:18px}#filters span{margin:0}select{max-width:180px}}
+</style>
+<header><b>AdPulse</b><span>Poorani Muthu　/　Experiment analytics</span></header><nav></nav>
+<div class=hero><small></small><h1></h1><p></p></div><div id=filters></div><div id=cards></div>
+<main><section id=chart></section><section id=table></section></main><aside></aside>
+<footer>Aggregated from <a href="https://huggingface.co/datasets/criteo/criteo-uplift">Criteo Uplift v2.1</a> · Diemert et al., 2018 · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>. Non-uniform privacy sampling changes lift. Estimates apply to the released data only.</footer>
+<script>
+const D=DATAHERE,$=s=>document.querySelector(s),f=(x,n=0)=>x.toLocaleString('en-US',{minimumFractionDigits:n,maximumFractionDigits:n}),pc=x=>f(x*100,3)+'%',bp=x=>f(x,2)+' bp',rs=x=>'₹'+f(x)
+const names=['Overview','Incrementality','Audience','Visit funnel','Targeting','Budget','Pilot design']
+const titles=['Does ad eligibility change behaviour?','How large is the assignment gap?','Which rankings held up on unseen rows?','Where did assigned users convert?','Is a more complex targeting rule worthwhile?','How much reach pays for itself?','How many users would a new trial need?']
+const subtitles=['13.98 million user rows across pooled trials. Treatment means eligible for ads. A subset actually received an impression.','One basis point (bp) equals one additional outcome per 10,000 users. Compare assigned groups, including unexposed users.','Ten anonymous feature bands. Training determines the order. Test data measures the difference in conversion rates.','Every converter in this release also visited. Visitor conversion is descriptive because assignment can affect who visits.','Ranked policies use the same audience size. Response ranks treated conversion rate. Uplift ranks the treatment minus control difference.','Illustrative INR scenarios for 100,000 eligible users. Spend is charged per targeted user. Criteo did not supply costs or sales values.','Size a new two-arm eligibility trial with 80% power and two-sided 5% significance. Use the released control rate for illustration.']
+const split=['All','Test','Train'],methods=['Uplift','Response','Uniform']
+let page=0
+$('nav').innerHTML=names.map((x,i)=>'<button onclick="go('+i+')">0'+(i+1)+' '+x+'</button>').join('')
+function go(i){
+ page=i;document.querySelectorAll('nav button').forEach((b,j)=>{b.classList.toggle('on',i===j);b.setAttribute('aria-pressed',i===j)})
+ $('small').textContent='CRITEO   /   '+['Sample profile','Assignment analysis','Holdout validation','Journey analysis','Equal reach comparison','Scenario only','Planning only'][i]
+ $('h1').textContent=titles[i];$('p').textContent=subtitles[i]
+ const options=[
+ [['Sample',split]], [['Sample',split],['Outcome',['Conversion','Visit']]], [['Sort',['Training rank','Test lift','Sample size']]], [['Sample',split]],
+ [['Reach',['20%','40%','60%','80%','100%']]], [['Policy',methods],['Cost',['1','0.25','0.50','2','4']],['Margin',['1000','250','500','2000']]],
+ [['MDE',['06 bp','02 bp','04 bp','08 bp','10 bp','12 bp']]]][i]
+ $('#filters').innerHTML=options.map(([k,v])=>'<label>'+k+' <select id="'+k+'" onchange="render()">'+v.map(x=>'<option>'+x+'</option>').join('')+'</select></label>').join('')+'<button onclick="go(page)">Reset</button><span>Page '+(i+1)+' of 7 · '+(i>=5?'Assumptions':'Released benchmark')+'</span>'
+ render()
+}
+function render(){
+ let cards,rows,cols,bars,label,caption,insight
+ const val=k=>$('#'+k)?.value,sample=val('Sample'),arms=['Treatment','Control'].map(a=>{
+ let items=D.Arms.filter(r=>r.Arm===a&&(sample==='All'||sample===r.Split)),sum=k=>items.reduce((s,r)=>s+r[k],0)
+ return {a,n:sum('PeopleN'),v:sum('VisitN'),c:sum('SaleN'),e:sum('SeenN')}}),[t,c]=arms
+ let fmt=x=>f(x,2)
+ if(page===0){
+ cards=['Assigned users',f(t.n+c.n),'Visits',f(t.v+c.v),'Conversions',f(t.c+c.c),'Treatment share',pc(t.n/(t.n+c.n))]
+ label='Conversion per assigned user';bars=arms.map(r=>[r.a,r.c/r.n]);fmt=pc
+ caption='Assignment and actual exposure';cols=['Arm','Assigned','Exposed','Visits','Conversions'];rows=arms.map(r=>[r.a,f(r.n),f(r.e),f(r.v),f(r.c)])
+ insight='Only '+pc(t.e/t.n)+' of the treatment group were exposed. Keep all assigned users in the denominator to preserve the original comparison.'
+ }else if(page===1){
+ let rr=D.Effects.filter(x=>x.Outcome===val('Outcome')),r=rr.find(x=>x.Scope===sample)
+ cards=['Treatment',pc(r.Treat),'Control',pc(r.ControlRate),'Difference',bp(r.Delta),'Relative lift',pc(r.Relative)]
+ label=val('Outcome')+' rate · '+sample;bars=[['Treatment',r.Treat],['Control',r.ControlRate]];fmt=pc
+ caption='Assignment difference · approximate 95% interval';cols=['Sample','Lower','Estimate','Upper'];rows=rr.map(x=>[x.Scope,bp(x.Low),bp(x.Delta),bp(x.High)])
+ insight='Estimated '+f(r.Delta,2)+' extra '+val('Outcome').toLowerCase()+'s per 10,000 assigned users. Intervals assume independent rows and exclude uncertainty about source sampling.'
+ }else if(page===2){
+ let a=[...D.Evaluation];if(val('Sort')==='Test lift')a.sort((x,y)=>y.TestDiff-x.TestDiff);if(val('Sort')==='Sample size')a.sort((x,y)=>y.SizeN-x.SizeN)
+ cards=['Bands',a.length,'Test users',f(a.reduce((s,r)=>s+r.SizeN,0)),'Positive estimates',a.filter(x=>x.TestDiff>0).length,'Highest test lift',bp(Math.max(...a.map(r=>r.TestDiff)))]
+ label='Held-out estimate · bp';bars=a.map(r=>[r.Band,r.TestDiff]);caption='Rank fixed on training data';cols=['Band','Rank','Test users','Train bp','Test bp'];rows=a.map(r=>[r.Band,r.LiftRank,f(r.SizeN),fmt(r.TrainDiff),fmt(r.TestDiff)])
+ insight='Band S01 led in both samples. Negative values are exploratory. Anonymous bands do not identify actual customer types.'
+ }else if(page===3){
+ cards=['Treatment visits',pc(t.v/t.n),'Control visits',pc(c.v/c.n),'Treatment CVR',pc(t.c/t.n),'Control CVR',pc(c.c/c.n)]
+ label='Conversion among visitors';bars=arms.map(r=>[r.a,r.c/r.v]);fmt=pc
+ caption='User outcomes · mutually exclusive';cols=['Arm','No visit','Visit only','Converted','Per visitor'];rows=arms.map(r=>[r.a,f(r.n-r.v),f(r.v-r.c),f(r.c),pc(r.c/r.v)])
+ insight='The visitor comparison changes the population. Use the Incrementality page for the effect of assignment across everyone.'
+ }else if(page===4){
+ let a=D.Policies.filter(x=>x.Capacity===val('Reach')), [u,r,v]=a
+ cards=['Uniform',fmt(u.Gain),'Response',fmt(r.Gain),'Uplift',fmt(v.Gain),'Uplift − response',fmt(v.Gain-r.Gain)]
+ label='Extra conversions per 10,000 targeted';bars=a.map(x=>[x.Method,x.Gain])
+ caption='Advantage vs uniform · 95% interval';cols=['Policy','Advantage','Low','High'];rows=a.map(x=>[x.Method,fmt(x.Advantage),fmt(x.LowerDiff),fmt(x.UpperDiff)])
+ insight=Math.abs(v.Gain-r.Gain)<.00001?'Both rankings select the same audience at this reach. Test the simpler rule first.':'The small difference between rankings needs a separate trial. These intervals compare each rule with uniform selection.'
+ }else if(page===5){
+ let cost=+val('Cost'),margin=+val('Margin'),a=D.Policies.filter(r=>r.Method===val('Policy')).map(r=>{let n=parseInt(r.Capacity)*1000;return {...r,n,spend:n*cost,extra:n*r.Gain/10000,net:n*(margin*r.Gain/10000-cost)}})
+ let best=a.reduce((x,y)=>y.net>x.net?y:x,{net:0,Capacity:'0%',extra:0,spend:0})
+ cards=['Best reach',best.Capacity,'Spend',rs(best.spend),'Extra conversions',fmt(best.extra),'Modelled net',rs(best.net)]
+ label='Net contribution by reach · INR';bars=a.map(x=>[x.Capacity,x.net]);fmt=rs
+ caption='Assumptions · cost and margin in INR';cols=['Reach','Targeted','Extra','Break-even cost','Net'];rows=a.map(x=>[x.Capacity,f(x.n),f(x.extra,2),f(x.Gain*margin/10000,2),rs(x.net)])
+ insight='Compare five reach levels plus no spend. A positive estimate warrants a pilot. Actual profitability depends on observed costs, margins and experimental results.'
+ }else{
+ let a=D.Plan,r=a.find(x=>x.MDE===val('MDE'))
+ cards=['Control rate',pc(r.BaseRate),'Target rate',pc(r.TargetRate),'Per arm',f(r.ArmN),'Total sample',f(r.TotalN)]
+ label='Visitors per arm by detectable lift';bars=a.map(x=>[x.MDE,x.ArmN]);fmt=f
+ caption='MDE = minimum detectable effect';cols=['MDE','Target','Per arm','Total'];rows=a.map(x=>[x.MDE,pc(x.TargetRate),f(x.ArmN),f(x.TotalN)])
+ insight='Randomise by user. Predefine purchase window and margin guardrails. Recalculate with current traffic. This sizes an eligibility test, not a head-to-head ranking comparison.'
+ }
+ $('#cards').innerHTML=[0,2,4,6].map(j=>'<article>'+cards[j]+'<strong>'+cards[j+1]+'</strong></article>').join('')
+ let min=Math.min(0,...bars.map(x=>x[1])),max=Math.max(0,...bars.map(x=>x[1])),range=max-min||1
+ $('#chart').innerHTML='<h2>'+label+'</h2>'+bars.map(([x,y])=>'<div class=bar><b>'+fmt(y)+'</b>'+x+'<div class=rail><div style="margin-left:'+100*(Math.min(y,0)-min)/range+'%;width:'+100*Math.abs(y)/range+'%;background:'+(y<0?'#bf462e':'#2660aa')+'"></div></div></div>').join('')
+ $('#table').innerHTML='<h2>'+caption+'</h2><div class=sc><table><thead><tr>'+cols.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'
+ $('aside').textContent=insight
+}
+go(0)
+</script></html>

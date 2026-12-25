@@ -10,13 +10,6 @@ const fmt = (n, prefix = '') => {
   return prefix + Number(n).toFixed(n % 1 === 0 ? 0 : 2);
 };
 
-const TREND = Array.from({ length: 7 }, (_, i) => ({
-  day: ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'][i],
-  spend:   Math.round(3000 + Math.random() * 4000),
-  clicks:  Math.round(5000 + Math.random() * 8000),
-  conv:    Math.round(100  + Math.random() * 300),
-}));
-
 export default function DashboardPage() {
   const [stats, setStats]     = useState(null);
   const [campaigns, setCamps] = useState([]);
@@ -82,7 +75,7 @@ export default function DashboardPage() {
         {/* Trend Chart */}
         <div className="card">
           <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:20 }}>
-            <h3 style={{ fontWeight:700 }}>Weekly Trend</h3>
+            <h3 style={{ fontWeight:700 }}>Simulated campaigns</h3>
             <div style={{ display:'flex', gap:6 }}>
               {['spend','clicks','conv'].map(m => (
                 <button key={m} onClick={() => setMetric(m)}
@@ -95,7 +88,7 @@ export default function DashboardPage() {
             </div>
           </div>
           <ResponsiveContainer width="100%" height={200}>
-            <BarChart data={TREND}>
+            <BarChart data={campaigns.map(c=>({day:c.name,spend:c.spent,clicks:c.clicks,conv:c.conversions}))}>
               <XAxis dataKey="day" stroke="var(--text2)" tick={{ fontSize:12 }} />
               <YAxis stroke="var(--text2)" tick={{ fontSize:12 }} />
               <Tooltip contentStyle={{ background:'var(--bg3)', border:'1px solid var(--border)', borderRadius:8 }} />
