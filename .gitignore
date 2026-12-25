@@ -1,0 +1,11 @@
+**/node_modules/
+**/dist/
+**/.pbi/
+*.sqlite*
+*.pbix
+*.csv.gz
+*.tmp
+*.env
+.env*
+__pycache__/
+**/target/

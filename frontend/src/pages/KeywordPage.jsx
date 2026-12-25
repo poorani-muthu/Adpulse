@@ -7,7 +7,7 @@ const stem = w => {
   if (w.endsWith('sses') && w.length>4) w=w.slice(0,-2);
   else if (w.endsWith('ies') && w.length>3) w=w.slice(0,-2);
   else if (w.endsWith('s') && !w.endsWith('ss') && w.length>2) w=w.slice(0,-1);
-  if (w.endsWith('ing') && w.length>3) w=w.slice(0,-3);
+  if (w.endsWith('ing') && w.length>3) w=w.slice(0,-3).replace(/([bdgmnprt])\1$/, '$1');
   else if (w.endsWith('ed') && w.length>2) w=w.slice(0,-2);
   if (w.endsWith('ation') && w.length>5) w=w.slice(0,-3)+'e';
   return w;
@@ -17,7 +17,7 @@ const tokenize = (text, doStem=false) =>
     .filter(t => t && !STOP.has(t))
     .map(t => doStem ? stem(t) : t);
 
-function matchKeyword(keyword, query, type) {
+export function matchKeyword(keyword, query, type) {
   const kw = tokenize(keyword), q = tokenize(query);
   const kwS = tokenize(keyword,true), qS = tokenize(query,true);
   let matched = false;

@@ -2,8 +2,8 @@ import { useState } from 'react';
 import { FlaskConical, CheckCircle, XCircle } from 'lucide-react';
 
 // Simulates the C++ ABTestEngine (Welch's t-test + Lanczos gamma + Lentz continued fraction)
-function runABTest(nA, convA, nB, convB) {
-  if (nA === 0 || nB === 0) throw new Error('Sample sizes must be > 0');
+export function runABTest(nA, convA, nB, convB) {
+  if (![nA,nB,convA,convB].every(Number.isInteger) || Math.min(convA,nA-convA,convB,nB-convB)<5) throw new Error('Use integer counts and at least five conversions and five non-conversions in each arm.');
   const rA = convA / nA, rB = convB / nB;
   const vA = rA * (1 - rA) / nA, vB = rB * (1 - rB) / nB;
   const se = Math.sqrt(vA + vB);
@@ -21,7 +21,7 @@ function runABTest(nA, convA, nB, convB) {
   const z95 = 1.96;
   return {
     tStat: t.toFixed(4),
-    pValue: pValue.toFixed(4),
+    pValue: pValue.toPrecision(4),
     significant: pValue < 0.05,
     lift: lift.toFixed(2),
     winner: pValue < 0.05 ? (rB > rA ? 'Variant B' : 'Control A') : 'No winner yet',
@@ -36,8 +36,8 @@ function runABTest(nA, convA, nB, convB) {
 function incompleteBeta(a, b, x) {
   if (x <= 0) return 0; if (x >= 1) return 1;
   const lbeta = lgamma(a) + lgamma(b) - lgamma(a+b);
-  const front = Math.exp(Math.log(x)*a + Math.log(1-x)*b - lbeta) / a;
-  return x < (a+1)/(a+b+2) ? front * betacf(a, b, x) : 1 - front * betacf(b, a, 1-x);
+  const front = Math.exp(Math.log(x)*a + Math.log(1-x)*b - lbeta);
+  return x < (a+1)/(a+b+2) ? front * betacf(a, b, x) / a : 1 - front * betacf(b, a, 1-x) / b;
 }
 function lgamma(z) {
   const c = [76.18009172947146,-86.50532032941677,24.01409824083091,-1.231739572450155,0.1208650973866179e-2,-0.5395239384953e-5];
@@ -52,11 +52,11 @@ function betacf(a, b, x) {
   for(let m=1;m<=200;m++){
     let m2=2*m;
     let aa=m*(b-m)*x/((a+m2-1)*(a+m2)); d=1+aa*d; if(Math.abs(d)<1e-30)d=1e-30;
-    let cc=1+aa/c; if(Math.abs(cc)<1e-30)cc=1e-30; d=1/d; h*=d*cc;
+    c=1+aa/c; if(Math.abs(c)<1e-30)c=1e-30; d=1/d; h*=d*c;
     aa=-(a+m)*(a+b+m)*x/((a+m2)*(a+m2+1));
     d=1+aa*d; if(Math.abs(d)<1e-30)d=1e-30;
-    cc=1+aa/c; if(Math.abs(cc)<1e-30)cc=1e-30;
-    d=1/d; let del=d*cc; h*=del;
+    c=1+aa/c; if(Math.abs(c)<1e-30)c=1e-30;
+    d=1/d; let del=d*c; h*=del;
     if(Math.abs(del-1)<3e-7) break;
   }
   return h;

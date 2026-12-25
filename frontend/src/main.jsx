@@ -26,8 +26,9 @@ function App() {
       <BrowserRouter>
         <Routes>
           <Route path="/login" element={<LoginPage />} />
-          <Route path="/" element={<PrivateRoute><Layout /></PrivateRoute>}>
-            <Route index element={<Navigate to="/dashboard" replace />} />
+          <Route path="/" element={<iframe title="AdPulse • Criteo experiment" src="./criteo.html" style={{display:'block',width:'100%',height:'100dvh',border:0}} />} />
+          <Route element={<PrivateRoute><Layout /></PrivateRoute>}>
+            
             <Route path="dashboard"  element={<DashboardPage />} />
             <Route path="campaigns"  element={<CampaignsPage />} />
             <Route path="analytics"  element={<AnalyticsPage />} />
