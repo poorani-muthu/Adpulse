@@ -1,8 +1,7 @@
 # AdPulse | Which users should receive an ad?
+[![View Dashboard](https://img.shields.io/badge/View_Dashboard-00796B?style=for-the-badge&logo=github&logoColor=white)](https://poorani-muthu.github.io/Adpulse/)
 
-**Poorani M · Product and growth analytics · Business and data analytics**
-
-[Open the seven-page study](https://poorani-muthu.github.io/Adpulse/) · [Setup and verification](AdPulse-Guide.pdf) · [SQL](analytics/sql/) · [Power BI source](analytics/powerbi/AdPulse.pbip) · [Data and methods](METHODS.md)
+[Setup and verification](AdPulse-Guide.pdf) · [SQL](analytics/sql/) · [Power BI source](analytics/powerbi/AdPulse.pbip) · [Data and methods](METHODS.md)
 
 **Recommendation — test the simpler response rule first.** At 20% reach, a response ranking and an uplift ranking selected the same audience on this benchmark. Both estimated 40.45 additional conversions per 10,000 targeted users versus 10.13 for uniform selection. At this reach the more complex ranking added no measurable targeting advantage.
 
